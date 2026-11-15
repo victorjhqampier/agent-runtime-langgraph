@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
-class Evidence:
+class EvidenceEntity:
     document_id: str
     content: str
     version: str | None = None

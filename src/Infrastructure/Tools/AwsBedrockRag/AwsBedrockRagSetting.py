@@ -1,7 +1,7 @@
 from Domain.Interfaces.Queries.IEvidenceQuery import IEvidenceQuery
 from Domain.Containers.DependencyInjection.CoreServices import CoreServices as Services
-from Infrastructure.Rags.AwsBedrockRag.BedrockRagSettings import BedrockRagSettings
-from Infrastructure.Rags.AwsBedrockRag.Queries.RetrieveBedrockKnowledgeQuery import RetrieveBedrockKnowledgeQuery
+from Infrastructure.Tools.AwsBedrockRag.BedrockRagSettings import BedrockRagSettings
+from Infrastructure.Tools.AwsBedrockRag.Queries.RetrieveBedrockKnowledgeQuery import RetrieveBedrockKnowledgeQuery
 
 
 class BedrockRagSetting:

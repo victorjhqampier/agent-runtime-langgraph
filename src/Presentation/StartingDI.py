@@ -4,7 +4,7 @@ from Runtime.UseCases.AttendIncident.Workflows.AttendIncidentWorkflow import Att
 from Infrastructure.Guardrails.AwsBedrockGuardrail.AwsBedrockGuardrailSetting import BedrockGuardrailSetting
 from Infrastructure.Llms.AwsBedrockLlm.AwsBedrockLlmSetting import BedrockLlmSetting
 from Infrastructure.Memories.AwsRedisMemory.AwsRedisMemorySetting import RedisMemorySetting
-from Infrastructure.Rags.AwsBedrockRag.AwsBedrockRagSetting import BedrockRagSetting
+from Infrastructure.Tools.AwsBedrockRag.AwsBedrockRagSetting import BedrockRagSetting
 from Infrastructure.Securities.RuntimeSecurity.RuntimeSecuritySetting import SecuritySetting
 from Infrastructure.Tools.ApiItopTool.ApiItopToolSetting import ApiItopToolSetting
 from Infrastructure.Tools.HttpClientHelper.HttpClientSetting import HttpClientSetting

@@ -1,10 +1,10 @@
 from abc import ABC, abstractmethod
 
-from Domain.Entities.Evidence import Evidence
-from Domain.Entities.Incident import Incident
+from Domain.Entities.EvidenceEntity import EvidenceEntity
+from Domain.Entities.IncidentEntity import IncidentEntity
 
 
 class IEvidenceQuery(ABC):
     @abstractmethod
-    async def retrieve_async(self, incident: Incident) -> list[Evidence]:
+    async def retrieve_async(self, incident: IncidentEntity) -> list[EvidenceEntity]:
         pass

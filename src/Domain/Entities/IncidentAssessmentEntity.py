@@ -4,7 +4,7 @@ from Domain.Enums.IncidentPriority import IncidentPriority
 
 
 @dataclass(frozen=True, slots=True)
-class IncidentAssessment:
+class IncidentAssessmentEntity:
     in_scope: bool
     requires_clarification: bool
     clarification_question: str | None = None

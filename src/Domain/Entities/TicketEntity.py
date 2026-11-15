@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
-class Ticket:
+class TicketEntity:
     ticket_id: str
     status: str
 

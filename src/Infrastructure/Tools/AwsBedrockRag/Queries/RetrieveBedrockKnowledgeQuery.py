@@ -4,10 +4,10 @@ from typing import Any
 import boto3
 from botocore.config import Config
 
-from Domain.Entities.Evidence import Evidence
-from Domain.Entities.Incident import Incident
+from Domain.Entities.EvidenceEntity import EvidenceEntity
+from Domain.Entities.IncidentEntity import IncidentEntity
 from Domain.Interfaces.Queries.IEvidenceQuery import IEvidenceQuery
-from Infrastructure.Rags.AwsBedrockRag.BedrockRagSettings import BedrockRagSettings
+from Infrastructure.Tools.AwsBedrockRag.BedrockRagSettings import BedrockRagSettings
 
 
 class RetrieveBedrockKnowledgeQuery(IEvidenceQuery):
@@ -38,9 +38,9 @@ class RetrieveBedrockKnowledgeQuery(IEvidenceQuery):
             retrievalConfiguration={"vectorSearchConfiguration": vector_search_configuration},
         )
 
-    async def retrieve_async(self, incident: Incident) -> list[Evidence]:
+    async def retrieve_async(self, incident: IncidentEntity) -> list[EvidenceEntity]:
         response = await self.retrieve_raw_async(incident.description)
-        evidence: list[Evidence] = []
+        evidence: list[EvidenceEntity] = []
         for result in response.get("retrievalResults", []):
             if not isinstance(result, dict):
                 continue
@@ -52,7 +52,7 @@ class RetrieveBedrockKnowledgeQuery(IEvidenceQuery):
             if not document_id or not content:
                 continue
             evidence.append(
-                Evidence(
+                EvidenceEntity(
                     document_id=document_id,
                     content=content,
                     version=str(metadata["version"]) if metadata.get("version") is not None else None,

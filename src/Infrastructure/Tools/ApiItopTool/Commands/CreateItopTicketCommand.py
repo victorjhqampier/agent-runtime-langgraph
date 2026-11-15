@@ -1,7 +1,7 @@
 from typing import Any
 
-from Domain.Entities.Incident import Incident
-from Domain.Entities.Ticket import Ticket
+from Domain.Entities.IncidentEntity import IncidentEntity
+from Domain.Entities.TicketEntity import TicketEntity
 from Domain.Interfaces.Commands.ITicketCommand import ITicketCommand
 from Infrastructure.Tools.ApiItopTool.ApiItopToolClient import ApiItopToolClient
 
@@ -13,7 +13,7 @@ class CreateItopTicketCommand(ITicketCommand):
     async def execute_async(self, payload: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
         return await self._client.create_ticket_async(payload, idempotency_key)
 
-    async def create_async(self, incident: Incident, idempotency_key: str) -> Ticket:
+    async def create_async(self, incident: IncidentEntity, idempotency_key: str) -> TicketEntity:
         payload = {
             "title": incident.description[:160],
             "description": incident.description,
@@ -28,4 +28,4 @@ class CreateItopTicketCommand(ITicketCommand):
         status = str(response.get("status") or "created").strip()
         if not ticket_id:
             raise RuntimeError("iTop ticket creation was not confirmed")
-        return Ticket(ticket_id=ticket_id, status=status)
+        return TicketEntity(ticket_id=ticket_id, status=status)

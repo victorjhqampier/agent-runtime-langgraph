@@ -7,7 +7,7 @@ from Domain.ValueObjects.TenantId import TenantId
 
 
 @dataclass(slots=True)
-class Incident:
+class IncidentEntity:
     id: IncidentId
     tenant_id: TenantId
     session_id: str

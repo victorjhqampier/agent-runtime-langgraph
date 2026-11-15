@@ -21,6 +21,7 @@ from Runtime.UseCases.AttendIncident.States.IncidentState import IncidentState
 # *
 # **********************************************************************************************************
 
+
 class AttendIncidentWorkflow(IRuntimeGraphPort):
     """Workflow LangGraph del caso de uso `attend_incident`.
 
@@ -29,53 +30,57 @@ class AttendIncidentWorkflow(IRuntimeGraphPort):
     Domain. Define las rutas determinísticas del workflow (rechazar, aclarar, recuperar
     evidencia, confirmar ticket); un LLM no define ni puede omitir estas políticas.
 
-    Flujo: START -> analyze -> [reject | clarify | retrieve | confirm_ticket] -> ... -> END.
+    Flujo: START -> node_analyze -> [reject | clarify | retrieve | confirm_ticket] -> ... -> END.
     """
 
     def __init__(self) -> None:
         maximum_clarification_attempts = ContextConfig().maximum_clarification_attempts
         self.maximum_clarification_attempts = maximum_clarification_attempts
-        self.nodes = IncidentNodes(maximum_clarification_attempts)        
+        self.nodes = IncidentNodes(maximum_clarification_attempts)
         checkpointer: BaseCheckpointSaver = Services.get_dependency(BaseCheckpointSaver)
         self.graph = self._build_graph(checkpointer)
 
     def _build_graph(self, checkpointer: BaseCheckpointSaver):
         workflow = StateGraph(IncidentState)  # type: ignore[bad-specialization]
-        workflow.add_node("analyze", self.nodes.analyze_async)
-        workflow.add_node("reject", self.nodes.prepare_rejection)
-        workflow.add_node("prepare_clarification", self.nodes.prepare_clarification)
-        workflow.add_node("pause_clarification", self.nodes.pause_for_clarification)
-        workflow.add_node("retrieve_evidence", self.nodes.retrieve_evidence_async)
-        workflow.add_node("build_response", self.nodes.build_response_async)
-        workflow.add_node("prepare_ticket_confirmation", self.nodes.prepare_ticket_confirmation)
-        workflow.add_node("pause_ticket_confirmation", self.nodes.pause_for_ticket_confirmation)
-        workflow.add_node("create_ticket", self.nodes.create_ticket_async)
-        workflow.add_node("close_without_ticket", self.nodes.close_without_ticket)
-        workflow.add_edge(START, "analyze")
-        workflow.add_conditional_edges("analyze", self.route_after_analysis, 
-        {
-            "reject": "reject", 
-            "clarify": "prepare_clarification", 
-            "retrieve": "retrieve_evidence", 
-            "confirm_ticket": "prepare_ticket_confirmation"
-        })
-        workflow.add_edge("reject", END)
-        workflow.add_edge("prepare_clarification", "pause_clarification")
-        workflow.add_edge("pause_clarification", "analyze")
-        workflow.add_conditional_edges("retrieve_evidence", self.route_after_evidence,
-        {
-            "respond": "build_response",
-            "confirm_ticket": "prepare_ticket_confirmation"
-        })
-        workflow.add_edge("build_response", END)
-        workflow.add_edge("prepare_ticket_confirmation", "pause_ticket_confirmation")
-        workflow.add_conditional_edges("pause_ticket_confirmation", self.route_after_ticket_confirmation,
-        {
-            "create_ticket": "create_ticket", 
-            "close_without_ticket": "close_without_ticket"
-        })
-        workflow.add_edge("create_ticket", END)
-        workflow.add_edge("close_without_ticket", END)
+        workflow.add_node("node_analyze", self.nodes.analyze_async)
+        workflow.add_node("node_reject", self.nodes.prepare_rejection)
+        workflow.add_node("node_prepare_clarification", self.nodes.prepare_clarification)
+        workflow.add_node("node_pause_clarification", self.nodes.pause_for_clarification)
+        workflow.add_node("node_retrieve_evidence", self.nodes.retrieve_evidence_async)
+        workflow.add_node("node_build_response", self.nodes.build_response_async)
+        workflow.add_node("node_prepare_ticket_confirmation", self.nodes.prepare_ticket_confirmation)
+        workflow.add_node("node_pause_ticket_confirmation", self.nodes.pause_for_ticket_confirmation)
+        workflow.add_node("node_create_ticket", self.nodes.create_ticket_async)
+        workflow.add_node("node_close_without_ticket", self.nodes.close_without_ticket)
+        # ----- EDGES -----
+        workflow.add_edge(START, "node_analyze")
+        workflow.add_conditional_edges("node_analyze", self.route_after_analysis,
+            {
+                "reject": "node_reject",
+                "clarify": "node_prepare_clarification",
+                "retrieve": "node_retrieve_evidence",
+                "confirm_ticket": "node_prepare_ticket_confirmation",
+            },
+        )
+        workflow.add_edge("node_reject", END)
+        workflow.add_edge("node_prepare_clarification", "node_pause_clarification")
+        workflow.add_edge("node_pause_clarification", "node_analyze")
+        workflow.add_conditional_edges("node_retrieve_evidence", self.route_after_evidence,
+            {
+                "respond": "node_build_response",
+                "confirm_ticket": "node_prepare_ticket_confirmation",
+            },
+        )
+        workflow.add_edge("node_build_response", END)
+        workflow.add_edge("node_prepare_ticket_confirmation", "node_pause_ticket_confirmation")
+        workflow.add_conditional_edges("node_pause_ticket_confirmation", self.route_after_ticket_confirmation,
+            {
+                "create_ticket": "node_create_ticket",
+                "close_without_ticket": "node_close_without_ticket",
+            },
+        )
+        workflow.add_edge("node_create_ticket", END)
+        workflow.add_edge("node_close_without_ticket", END)
 
         return workflow.compile(checkpointer=checkpointer)
 
@@ -103,7 +108,7 @@ class AttendIncidentWorkflow(IRuntimeGraphPort):
 
         - Evidencia suficiente -> respond (generar respuesta final).
         - Evidencia insuficiente -> confirm_ticket (pedir autorización para escalar).
-        
+
         Nunca se inventa una solución cuando la evidencia es insuficiente.
         """
 

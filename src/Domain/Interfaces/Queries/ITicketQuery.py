@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 
-from Domain.Entities.Ticket import Ticket
+from Domain.Entities.TicketEntity import TicketEntity
 
 
 class ITicketQuery(ABC):
     @abstractmethod
-    async def get_by_idempotency_async(self, idempotency_key: str) -> Ticket | None:
+    async def get_by_idempotency_async(self, idempotency_key: str) -> TicketEntity | None:
         pass

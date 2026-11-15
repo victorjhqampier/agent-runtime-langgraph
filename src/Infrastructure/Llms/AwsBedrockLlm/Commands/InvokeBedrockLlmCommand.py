@@ -5,9 +5,9 @@ from typing import Any
 import boto3
 from botocore.config import Config
 
-from Domain.Entities.Evidence import Evidence
-from Domain.Entities.Incident import Incident
-from Domain.Entities.IncidentAssessment import IncidentAssessment
+from Domain.Entities.EvidenceEntity import EvidenceEntity
+from Domain.Entities.IncidentEntity import IncidentEntity
+from Domain.Entities.IncidentAssessmentEntity import IncidentAssessmentEntity
 from Domain.Enums.IncidentPriority import IncidentPriority
 from Domain.Interfaces.Commands.IIncidentReasoningCommand import IIncidentReasoningCommand
 from Infrastructure.Llms.AwsBedrockLlm.BedrockLlmSettings import BedrockLlmSettings
@@ -52,8 +52,8 @@ class InvokeBedrockLlmCommand(IIncidentReasoningCommand):
         return payload
 
     async def analyze_async(
-        self, incident: Incident, conversation_history: list[dict[str, str]], instructions: str, cancellation_event: asyncio.Event | None = None
-    ) -> IncidentAssessment:
+        self, incident: IncidentEntity, conversation_history: list[dict[str, str]], instructions: str, cancellation_event: asyncio.Event | None = None
+    ) -> IncidentAssessmentEntity:
         if cancellation_event is not None and cancellation_event.is_set():
             raise asyncio.CancelledError
         response = await self.converse_async(
@@ -81,7 +81,7 @@ class InvokeBedrockLlmCommand(IIncidentReasoningCommand):
             clarification_question = "¿Podrías describir con más detalle el problema y el mensaje de error observado?"
         priority_value = str(payload.get("priority") or IncidentPriority.NORMAL.value).lower()
         priority = IncidentPriority(priority_value) if priority_value in {item.value for item in IncidentPriority} else IncidentPriority.NORMAL
-        return IncidentAssessment(
+        return IncidentAssessmentEntity(
             in_scope=in_scope,
             requires_clarification=requires_clarification,
             clarification_question=clarification_question,
@@ -90,7 +90,7 @@ class InvokeBedrockLlmCommand(IIncidentReasoningCommand):
             priority=priority,
         )
 
-    async def generate_response_async(self, incident: Incident, evidence: list[Evidence], instructions: str, cancellation_event: asyncio.Event | None = None) -> str:
+    async def generate_response_async(self, incident: IncidentEntity, evidence: list[EvidenceEntity], instructions: str, cancellation_event: asyncio.Event | None = None) -> str:
         if cancellation_event is not None and cancellation_event.is_set():
             raise asyncio.CancelledError
         response = await self.converse_async(

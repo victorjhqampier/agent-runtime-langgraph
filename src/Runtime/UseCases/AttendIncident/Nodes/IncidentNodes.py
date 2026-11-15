@@ -1,8 +1,8 @@
 from typing import Any
 from Domain.Containers.DependencyInjection.CoreServices import CoreServices as Services
 from langgraph.types import interrupt
-from Domain.Entities.Evidence import Evidence
-from Domain.Entities.Incident import Incident
+from Domain.Entities.EvidenceEntity import EvidenceEntity
+from Domain.Entities.IncidentEntity import IncidentEntity
 from Domain.Interfaces.Commands.IIncidentReasoningCommand import IIncidentReasoningCommand
 from Domain.Interfaces.Commands.ITicketCommand import ITicketCommand
 from Domain.Interfaces.Queries.IEvidenceQuery import IEvidenceQuery
@@ -36,16 +36,16 @@ class IncidentNodes:
     """
 
     def __init__(self, maximum_clarification_attempts:int = 2) -> None:
-        self.incident_reasoning = Services.get_dependency(IIncidentReasoningCommand)
+        self.llm_command = Services.get_dependency(IIncidentReasoningCommand)
         self.evidence_query = Services.get_dependency(IEvidenceQuery)
         self.ticket_command = Services.get_dependency(ITicketCommand)
         self.ticket_query = Services.get_dependency(ITicketQuery)
         self.prompts: IncidentReasoningPrompts = IncidentReasoningPrompts()
         self.maximum_clarification_attempts = maximum_clarification_attempts
 
-    def build_incident(self, state: IncidentState) -> Incident:
+    def build_incident(self, state: IncidentState) -> IncidentEntity:
         user_context = state.get("user_context", {})
-        return Incident(
+        return IncidentEntity(
             id=IncidentId(state["turn_id"]),
             tenant_id=TenantId(str(user_context["tenant_id"])),
             session_id=state["session_id"],
@@ -54,9 +54,9 @@ class IncidentNodes:
             category=state.get("classification", {}).get("category"),
         )
 
-    def build_search_incident(self, state: IncidentState) -> Incident:
+    def build_search_incident(self, state: IncidentState) -> IncidentEntity:
         incident = self.build_incident(state)
-        return Incident(
+        return IncidentEntity(
             id=incident.id,
             tenant_id=incident.tenant_id,
             session_id=incident.session_id,
@@ -65,9 +65,9 @@ class IncidentNodes:
             category=incident.category,
         )
 
-    def build_evidence(self, documents: list[dict[str, Any]]) -> list[Evidence]:
+    def build_evidence(self, documents: list[dict[str, Any]]) -> list[EvidenceEntity]:
         return [
-            Evidence(
+            EvidenceEntity(
                 document_id=str(document["document_id"]),
                 content=str(document["content"]),
                 version=document.get("version"),
@@ -101,7 +101,7 @@ class IncidentNodes:
         conversation_history = state.get("conversation_history", [])
         current_turn = {"role": "user", "content": state["user_message"]}
         history_for_analysis = [*conversation_history, current_turn]
-        assessment = await self.incident_reasoning.analyze_async(self.build_incident(state), history_for_analysis, self.prompts.get_analysis_instructions())
+        assessment = await self.llm_command.analyze_async(self.build_incident(state), history_for_analysis, self.prompts.get_analysis_instructions())
         return {
             "conversation_history": [current_turn],
             "classification": {
@@ -181,7 +181,7 @@ class IncidentNodes:
         }
 
     async def build_response_async(self, state: IncidentState) -> dict[str, Any]:
-        response_text = await self.incident_reasoning.generate_response_async(
+        response_text = await self.llm_command.generate_response_async(
             self.build_incident(state), self.build_evidence(state.get("retrieved_documents", [])), self.prompts.get_response_instructions()
         )
         return {
