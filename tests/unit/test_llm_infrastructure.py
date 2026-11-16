@@ -1,13 +1,20 @@
 import unittest
+from unittest.mock import MagicMock, patch
 
 from Infrastructure.Llms.BedrockChatLlm.Collections.BedrockChatLlmModelCollection import BedrockChatLlmModelCollection
+from Infrastructure.Llms.BedrockChatLlm.BedrockChatLlmStarting import BedrockChatLlmStarting
+from Infrastructure.Llms.BedrockChatLlm.Commands.InvokeBedrockChatCommand import InvokeBedrockChatCommand
 from Infrastructure.Llms.Internals.ChatLlmModelCatalog import ChatLlmModelCatalog
 from Infrastructure.Llms.Internals.ChatLlmModelDefinition import ChatLlmModelDefinition
 from Infrastructure.Llms.Internals.ChatLlmStrategyRegistry import ChatLlmStrategyRegistry
 from Infrastructure.Llms.EntrypointChatLlm import EntrypointChatLlm
 from Infrastructure.Llms.Internals.IChatLlmStrategy import IChatLlmStrategy
 from Infrastructure.Llms.LocalChatLlm.Collections.LocalChatLlmModelCollection import LocalChatLlmModelCollection
+from Infrastructure.Llms.LocalChatLlm.Commands.InvokeLocalChatCommand import InvokeLocalChatCommand
+from Infrastructure.Llms.LocalChatLlm.LocalChatLlmStarting import LocalChatLlmStarting
 from Infrastructure.Llms.OpenAiChatLlm.Collections.OpenAiChatLlmModelCollection import OpenAiChatLlmModelCollection
+from Infrastructure.Llms.OpenAiChatLlm.Commands.InvokeOpenAiChatCommand import InvokeOpenAiChatCommand
+from Infrastructure.Llms.OpenAiChatLlm.OpenAiChatLlmStarting import OpenAiChatLlmStarting
 from Runtime.Adapters.ChatLlmReqAdapter import ChatLlmReqAdapter
 from langchain_core.messages import AIMessage, HumanMessage
 
@@ -27,6 +34,43 @@ class _TestStrategy(IChatLlmStrategy):
 
 
 class LlmInfrastructureTests(unittest.IsolatedAsyncioTestCase):
+    def test_bedrock_strategy_caches_models_by_effective_model_configuration(self) -> None:
+        strategy = InvokeBedrockChatCommand(BedrockChatLlmStarting("us-east-1"))
+        definition = ChatLlmModelDefinition("TEST", "BEDROCK", "provider-model")
+        request = ChatLlmReqAdapter(temperature=0.0, max_tokens=100)
+
+        with patch("Infrastructure.Llms.BedrockChatLlm.Commands.InvokeBedrockChatCommand.ChatBedrockConverse") as constructor:
+            constructor.side_effect = [MagicMock(), MagicMock()]
+
+            self.assertIs(strategy.get_model(definition, request), strategy.get_model(definition, request))
+            self.assertIsNot(strategy.get_model(definition, request), strategy.get_model(definition, request.model_copy(update={"max_tokens": 200})))
+
+        self.assertEqual(constructor.call_count, 2)
+
+    def test_openai_strategy_caches_models_by_effective_model_configuration(self) -> None:
+        strategy = InvokeOpenAiChatCommand(OpenAiChatLlmStarting("test-key", None, 30, 2))
+        definition = ChatLlmModelDefinition("TEST", "OPENAI", "provider-model")
+        request = ChatLlmReqAdapter(temperature=0.0, max_tokens=100)
+
+        with patch("Infrastructure.Llms.OpenAiChatLlm.Commands.InvokeOpenAiChatCommand.ChatOpenAI") as constructor:
+            constructor.return_value = MagicMock()
+
+            self.assertIs(strategy.get_model(definition, request), strategy.get_model(definition, request))
+
+        self.assertEqual(constructor.call_count, 1)
+
+    def test_local_strategy_caches_models_by_effective_model_configuration(self) -> None:
+        strategy = InvokeLocalChatCommand(LocalChatLlmStarting("http://localhost:11434", 30))
+        definition = ChatLlmModelDefinition("TEST", "LOCAL", "provider-model")
+        request = ChatLlmReqAdapter(temperature=0.0, max_tokens=100)
+
+        with patch("Infrastructure.Llms.LocalChatLlm.Commands.InvokeLocalChatCommand.ChatOllama") as constructor:
+            constructor.return_value = MagicMock()
+
+            self.assertIs(strategy.get_model(definition, request), strategy.get_model(definition, request))
+
+        self.assertEqual(constructor.call_count, 1)
+
     async def test_main_catalog_exposes_the_models_declared_by_each_provider(self) -> None:
         catalog = ChatLlmModelCatalog(
             [
