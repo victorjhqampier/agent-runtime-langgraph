@@ -8,8 +8,8 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from Infrastructure.Tools.HttpClientHelper.HttpClientBuilder import HttpClientBuilder
-from Infrastructure.Tools.HttpClientHelper.HttpClientConnector import HttpClientConnector
+from Infrastructure.Http.HttpClientHelper.HttpClientBuilder import HttpClientBuilder
+from Infrastructure.Http.HttpClientHelper.HttpClientConnector import HttpClientConnector
 
 
 class FakeAsyncClient:

@@ -1,13 +1,7 @@
-from dataclasses import dataclass
+from pydantic import BaseModel, Field
 
+class TicketEntity(BaseModel):
+    ticket_id: str = Field(..., description="External identifier of the service desk ticket.")
+    description: str = Field(..., description="Description of the service desk ticket.")
+    created_at: str = Field(..., description="Creation timestamp of the service desk ticket.")
 
-@dataclass(frozen=True, slots=True)
-class TicketEntity:
-    ticket_id: str
-    status: str
-
-    def __post_init__(self) -> None:
-        if not self.ticket_id or not self.ticket_id.strip():
-            raise ValueError("Ticket id cannot be empty")
-        if not self.status or not self.status.strip():
-            raise ValueError("Ticket status cannot be empty")

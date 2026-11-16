@@ -10,3 +10,31 @@ Reglas para un junior:
 - No nombrar proveedores concretos ni tecnologías de infraestructura.
 - Usar Literal para estados semánticos cerrados (resolved, needs_clarification, escalated, failed, rejected).
 """
+
+from Runtime.UseCases.ServiceDeskUsecase.Schemas.AgentContracts import (
+    AuditEvent,
+    DelegationRequest,
+    ExecutionPreparationResult,
+    ExecutionResult,
+    PendingAction,
+    PlanResult,
+    PolicyDecision,
+    ResearchResult,
+    ToolCall,
+    ToolDefinition,
+    ToolResult,
+)
+
+__all__ = [
+    "AuditEvent",
+    "DelegationRequest",
+    "ExecutionPreparationResult",
+    "ExecutionResult",
+    "PendingAction",
+    "PlanResult",
+    "PolicyDecision",
+    "ResearchResult",
+    "ToolCall",
+    "ToolDefinition",
+    "ToolResult",
+]

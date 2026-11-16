@@ -1,4 +1,6 @@
 from pydantic import BaseModel
 
+
 class PlannerConfig(BaseModel):
-    maximum_clarification_attempts: int = 2
+    maximum_plan_steps: int = 8
+    maximum_plan_revisions: int = 2

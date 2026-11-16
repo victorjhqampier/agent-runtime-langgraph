@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from Domain.Entities.EvidenceEntity import EvidenceEntity
-from Domain.Entities.IncidentEntity import IncidentEntity
+from Domain.Entities.Deprecated.EvidenceEntity import EvidenceEntity
+from Domain.Entities.Deprecated.IncidentEntity import IncidentEntity
 
 
 class IEvidenceQuery(ABC):

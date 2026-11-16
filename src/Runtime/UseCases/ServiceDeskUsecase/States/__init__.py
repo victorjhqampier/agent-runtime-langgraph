@@ -11,3 +11,6 @@ Reglas para un junior:
 """
 
 from Runtime.UseCases.AttendIncident.States.IncidentState import IncidentState
+from Runtime.UseCases.ServiceDeskUsecase.States.ServiceDeskState import ServiceDeskState
+
+__all__ = ["ServiceDeskState"]

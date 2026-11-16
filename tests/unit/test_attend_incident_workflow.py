@@ -8,16 +8,16 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 
 from Domain.Containers.DependencyInjection.CoreServices import CoreServices
-from Domain.Entities.EvidenceEntity import EvidenceEntity
-from Domain.Entities.IncidentEntity import IncidentEntity
-from Domain.Entities.IncidentAssessmentEntity import IncidentAssessmentEntity
-from Domain.Entities.TicketEntity import TicketEntity
-from Domain.Enums.IncidentPriority import IncidentPriority
+from Domain.Entities.Deprecated.EvidenceEntity import EvidenceEntity
+from Domain.Entities.Deprecated.IncidentEntity import IncidentEntity
+from Domain.Entities.Deprecated.IncidentAssessmentEntity import IncidentAssessmentEntity
+from Domain.Entities.Deprecated.TicketEntity import TicketEntity
+from Domain.Enums.IncidentPriorityEnum import IncidentPriorityEnum
 from Domain.Interfaces.Commands.IIncidentReasoningCommand import IIncidentReasoningCommand
 from Domain.Interfaces.Commands.ITicketCommand import ITicketCommand
 from Domain.Interfaces.Queries.IEvidenceQuery import IEvidenceQuery
 from Domain.Interfaces.Queries.ITicketQuery import ITicketQuery
-from Runtime.Adapters.RuntimeRequestAdapter import RuntimeRequestAdapter
+from Runtime.Adapters.deprecated.RuntimeRequestAdapter import RuntimeRequestAdapter
 from Runtime.UseCases.AttendIncident.AttendIncidentUsecase import AttendIncidentUsecase
 from Runtime.UseCases.AttendIncident.Schemas.UserContext import UserContext
 from Runtime.UseCases.AttendIncident.Workflows.AttendIncidentWorkflow import AttendIncidentWorkflow
@@ -97,7 +97,7 @@ class AttendIncidentWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_documented_incident_resolves_in_the_first_turn(self) -> None:
         workflow, ticket_command = self.build_workflow(
-            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="vpn", search_query="vpn disconnects", priority=IncidentPriority.NORMAL)],
+            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="vpn", search_query="vpn disconnects", priority=IncidentPriorityEnum.NORMAL)],
             [EvidenceEntity(document_id="vpn-001", content="Reinicie el cliente VPN.", authorized=True, current=True)],
         )
 
@@ -109,7 +109,7 @@ class AttendIncidentWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_usecase_maps_workflow_state_to_runtime_response(self) -> None:
         workflow, _ = self.build_workflow(
-            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="vpn", search_query="vpn disconnects", priority=IncidentPriority.NORMAL)],
+            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="vpn", search_query="vpn disconnects", priority=IncidentPriorityEnum.NORMAL)],
             [EvidenceEntity(document_id="vpn-001", content="Reinicie el cliente VPN.", authorized=True, current=True)],
         )
         request = RuntimeRequestAdapter(
@@ -135,7 +135,7 @@ class AttendIncidentWorkflowTests(unittest.IsolatedAsyncioTestCase):
         workflow, _ = self.build_workflow(
             [
                 IncidentAssessmentEntity(in_scope=True, requires_clarification=True, clarification_question="¿Qué servicio presenta el problema?"),
-                IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="vpn", search_query="vpn", priority=IncidentPriority.NORMAL),
+                IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="vpn", search_query="vpn", priority=IncidentPriorityEnum.NORMAL),
             ],
             [EvidenceEntity(document_id="vpn-001", content="Reinicie el cliente VPN.", authorized=True, current=True)],
         )
@@ -149,7 +149,7 @@ class AttendIncidentWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_missing_evidence_creates_ticket_only_after_confirmation(self) -> None:
         workflow, ticket_command = self.build_workflow(
-            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="application", search_query="XJ-9482", priority=IncidentPriority.NORMAL)],
+            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="application", search_query="XJ-9482", priority=IncidentPriorityEnum.NORMAL)],
             [],
         )
 
@@ -163,7 +163,7 @@ class AttendIncidentWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_ticket_rejection_does_not_execute_external_action(self) -> None:
         workflow, ticket_command = self.build_workflow(
-            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="application", search_query="XJ-9482", priority=IncidentPriority.NORMAL)],
+            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="application", search_query="XJ-9482", priority=IncidentPriorityEnum.NORMAL)],
             [],
         )
 
@@ -176,7 +176,7 @@ class AttendIncidentWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_existing_idempotency_ticket_is_reused_without_new_creation(self) -> None:
         workflow, ticket_command = self.build_workflow(
-            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="application", search_query="XJ-9482", priority=IncidentPriority.NORMAL)],
+            [IncidentAssessmentEntity(in_scope=True, requires_clarification=False, category="application", search_query="XJ-9482", priority=IncidentPriorityEnum.NORMAL)],
             [],
             TicketEntity(ticket_id="INC-456", status="created"),
         )

@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from Domain.Entities.TicketEntity import TicketEntity
+from Domain.Entities.Deprecated.TicketEntity import TicketEntity
 
 
 class ITicketQuery(ABC):

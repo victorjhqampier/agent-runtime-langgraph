@@ -1,9 +1,9 @@
 import asyncio
 from abc import ABC, abstractmethod
 
-from Domain.Entities.EvidenceEntity import Evidence
-from Domain.Entities.IncidentEntity import IncidentEntity
-from Domain.Entities.IncidentAssessmentEntity import IncidentAssessmentEntity
+from Domain.Entities.Deprecated.EvidenceEntity import EvidenceEntity
+from Domain.Entities.Deprecated.IncidentEntity import IncidentEntity
+from Domain.Entities.Deprecated.IncidentAssessmentEntity import IncidentAssessmentEntity
 
 
 class IIncidentReasoningCommand(ABC):
@@ -14,5 +14,5 @@ class IIncidentReasoningCommand(ABC):
         pass
 
     @abstractmethod
-    async def generate_response_async(self, incident: IncidentEntity, evidence: list[Evidence], instructions: str, cancellation_event: asyncio.Event | None = None) -> str:
+    async def generate_response_async(self, incident: IncidentEntity, evidence: list[EvidenceEntity], instructions: str, cancellation_event: asyncio.Event | None = None) -> str:
         pass

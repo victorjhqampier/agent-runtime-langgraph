@@ -10,7 +10,7 @@ from Presentation.FastApi.Models.AgentRuntime.AgentResumeInputModel import Agent
 from Presentation.FastApi.Models.AgentRuntime.AgentRuntimeRequestModel import AgentRuntimeRequestModel, AgentRuntimeRequestModelValidator
 from Presentation.FastApi.Models.AgentRuntime.AgentRuntimeResponseModel import AgentRuntimeResponseModel
 from Presentation.FastApi.Models.AgentRuntime.AgentTraceRequestModel import AgentTraceRequestModel, AgentTraceRequestModelValidator
-from Runtime.Adapters.RuntimeRequestAdapter import RuntimeRequestAdapter
+from Runtime.Adapters.deprecated.RuntimeRequestAdapter import RuntimeRequestAdapter
 from Runtime.Internals.Adapters.ValidationResultAdapter import ValidationResultAdapter
 from Runtime.Internals.Executors.EasyAgentResult import EasyAgentResult
 from Runtime.Internals.Executors.FluentValidationExecutor import FluentValidationExecutor

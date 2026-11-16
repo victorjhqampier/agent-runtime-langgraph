@@ -8,8 +8,8 @@ from typing import Any, cast
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from Runtime.Adapters.RuntimeRequestAdapter import RuntimeRequestAdapter
-from Runtime.Adapters.RuntimeResponseAdapter import RuntimeResponseAdapter
+from Runtime.Adapters.deprecated.RuntimeRequestAdapter import RuntimeRequestAdapter
+from Runtime.Adapters.deprecated.RuntimeResponseAdapter import RuntimeResponseAdapter
 from Runtime.Internals.Executors.EasyAgentResult import EasyAgentResult
 from Presentation.AmazonAgentcore.AmazonAgentcoreRuntime import AmazonAgentcoreRuntime
 

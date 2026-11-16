@@ -6,7 +6,7 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 from Presentation.FastApi.Controllers.ExampleAgentRuntime.ExampleAgentRuntimeController import ExampleAgentRuntimeController
 from Presentation.FastApi.Middlewares.SecurityHeadersMiddleware import SecurityHeadersMiddleware
 from Presentation.StartingDI import StartingDI
-from Infrastructure.Tools.HttpClientHelper.HttpClientConnector import HttpClientConnector
+from Infrastructure.Http.HttpClientHelper.HttpClientConnector import HttpClientConnector
 from Domain.Containers.DependencyInjection.CoreServices import CoreServices as Services
 from fastapi import FastAPI
 import uvicorn

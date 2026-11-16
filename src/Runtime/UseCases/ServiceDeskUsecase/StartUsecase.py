@@ -1,5 +1,5 @@
-from Runtime.Adapters.RuntimeRequestAdapter import RuntimeRequestAdapter
-from Runtime.Adapters.RuntimeResponseAdapter import RuntimeResponseAdapter
+from Runtime.Adapters.deprecated.RuntimeRequestAdapter import RuntimeRequestAdapter
+from Runtime.Adapters.deprecated.RuntimeResponseAdapter import RuntimeResponseAdapter
 from Runtime.Internals.Executors.EasyAgentResult import EasyAgentResult
 from Runtime.Ports.IRuntimeGraphPort import IRuntimeGraphPort
 

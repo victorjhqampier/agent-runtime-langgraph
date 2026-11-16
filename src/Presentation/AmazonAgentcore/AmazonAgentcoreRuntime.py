@@ -8,8 +8,8 @@ from pydantic import ValidationError
 
 from Domain.Containers.DependencyInjection.CoreServices import CoreServices as Services
 from Presentation.AmazonAgentcore.Models.AgentCoreInvocationRequestModel import AgentCoreErrorModel, AgentCoreInvocationRequestModel, AgentCoreInvocationResponseModel
-from Runtime.Adapters.RuntimeRequestAdapter import RuntimeRequestAdapter
-from Runtime.Adapters.RuntimeResponseAdapter import RuntimeResponseAdapter
+from Runtime.Adapters.deprecated.RuntimeRequestAdapter import RuntimeRequestAdapter
+from Runtime.Adapters.deprecated.RuntimeResponseAdapter import RuntimeResponseAdapter
 from Runtime.Internals.Executors.EasyAgentResult import EasyAgentResult
 from Runtime.Ports.IRuntimeGraphPort import IRuntimeGraphPort
 from Runtime.UseCases.AttendIncident.AttendIncidentUsecase import AttendIncidentUsecase

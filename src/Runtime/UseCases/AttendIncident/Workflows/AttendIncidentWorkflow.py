@@ -54,7 +54,9 @@ class AttendIncidentWorkflow(IRuntimeGraphPort):
         workflow.add_node("node_close_without_ticket", self.nodes.close_without_ticket)
         # ----- EDGES -----
         workflow.add_edge(START, "node_analyze")
-        workflow.add_conditional_edges("node_analyze", self.route_after_analysis,
+        workflow.add_conditional_edges(
+            "node_analyze",
+            self.route_after_analysis,
             {
                 "reject": "node_reject",
                 "clarify": "node_prepare_clarification",
@@ -65,7 +67,9 @@ class AttendIncidentWorkflow(IRuntimeGraphPort):
         workflow.add_edge("node_reject", END)
         workflow.add_edge("node_prepare_clarification", "node_pause_clarification")
         workflow.add_edge("node_pause_clarification", "node_analyze")
-        workflow.add_conditional_edges("node_retrieve_evidence", self.route_after_evidence,
+        workflow.add_conditional_edges(
+            "node_retrieve_evidence",
+            self.route_after_evidence,
             {
                 "respond": "node_build_response",
                 "confirm_ticket": "node_prepare_ticket_confirmation",
@@ -73,7 +77,9 @@ class AttendIncidentWorkflow(IRuntimeGraphPort):
         )
         workflow.add_edge("node_build_response", END)
         workflow.add_edge("node_prepare_ticket_confirmation", "node_pause_ticket_confirmation")
-        workflow.add_conditional_edges("node_pause_ticket_confirmation", self.route_after_ticket_confirmation,
+        workflow.add_conditional_edges(
+            "node_pause_ticket_confirmation",
+            self.route_after_ticket_confirmation,
             {
                 "create_ticket": "node_create_ticket",
                 "close_without_ticket": "node_close_without_ticket",

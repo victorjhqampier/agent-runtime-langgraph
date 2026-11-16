@@ -1,13 +1,11 @@
 from Domain.Containers.DependencyInjection.CoreServices import CoreServices as Services
-from Runtime.Ports.IRuntimeGraphPort import IRuntimeGraphPort
-from Runtime.UseCases.AttendIncident.Workflows.AttendIncidentWorkflow import AttendIncidentWorkflow
-from Infrastructure.Guardrails.AwsBedrockGuardrail.AwsBedrockGuardrailSetting import BedrockGuardrailSetting
-from Infrastructure.Llms.AwsBedrockLlm.AwsBedrockLlmSetting import BedrockLlmSetting
-from Infrastructure.Memories.AwsRedisMemory.AwsRedisMemorySetting import RedisMemorySetting
-from Infrastructure.Tools.AwsBedrockRag.AwsBedrockRagSetting import BedrockRagSetting
-from Infrastructure.Securities.RuntimeSecurity.RuntimeSecuritySetting import SecuritySetting
-from Infrastructure.Tools.ApiItopTool.ApiItopToolSetting import ApiItopToolSetting
-from Infrastructure.Tools.HttpClientHelper.HttpClientSetting import HttpClientSetting
+from Infrastructure.DynamoDbInfrastruture.DynamoDbSetting import DynamoDbSetting
+from Infrastructure.Http.FakeApiServiceDeskInfra.FakeApiServiceDeskSetting import FakeApiServiceDeskSetting
+from Infrastructure.Http.HttpClientHelper.HttpClientSetting import HttpClientSetting
+from Infrastructure.Llms import EntrypointChatLlm
+from Infrastructure.Rags.EntrypointRags import EntrypointRags
+from Runtime.Ports.IChatLlmPort import IChatLlmPort
+from Runtime.Ports.IRagPort import IRagPort
 
 # ********************************************************************************************************
 # * Copyright © 2026 Arify Labs - All rights reserved.
@@ -24,14 +22,15 @@ from Infrastructure.Tools.HttpClientHelper.HttpClientSetting import HttpClientSe
 class StartingDI:
     @classmethod
     async def add_services(cls) -> None:
-        # -- Infrastructure services
-        BedrockLlmSetting.add_services()
-        BedrockRagSetting.add_services()
-        await RedisMemorySetting.add_services()
+        # -- Infrastructure Ports
+        #------ This Use Entrypoint Implementations for Ports
+        Services.add_singleton_factory(IChatLlmPort, EntrypointChatLlm)
+        
+        #------ This Use Entrypoint Implementations for Ports
+        Services.add_singleton_factory(IRagPort, EntrypointRags)
         HttpClientSetting.add_services()
-        ApiItopToolSetting.add_services()
-        BedrockGuardrailSetting.add_services()
-        SecuritySetting.add_services()
-
-        # -- Application services
-        Services.add_singleton_factory(IRuntimeGraphPort, AttendIncidentWorkflow)
+        FakeApiServiceDeskSetting.add_services()
+        DynamoDbSetting.add_services()
+        
+        # # -- Application services
+        # Services.add_singleton_factory(IRuntimeGraphPort, AttendIncidentWorkflow)

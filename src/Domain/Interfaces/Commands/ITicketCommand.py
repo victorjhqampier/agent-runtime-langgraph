@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from Domain.Entities.IncidentEntity import IncidentEntity
-from Domain.Entities.TicketEntity import TicketEntity
+from Domain.Entities.Deprecated.IncidentEntity import IncidentEntity
+from Domain.Entities.Deprecated.TicketEntity import TicketEntity
 
 
 class ITicketCommand(ABC):

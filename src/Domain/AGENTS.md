@@ -1,86 +1,128 @@
 # Domain/AGENTS.md
 
-Guia especifica para trabajar en Domain.
+Guía de desarrollo de Domain, alineada con DDD, arquitectura hexagonal e inversión de dependencias.
 
-Domain es el núcleo del microservicio: lenguaje ubicuo, entidades, value objects, contratos y componentes core compartidos. También puede definir capacidades agnósticas requeridas por el Agent Runtime.
+## 1. Alcance y principios
 
-## Prioridad y alcance
+- Estas reglas aplican exclusivamente a `Domain/`.
+- Domain representa el negocio: entidades, Value Objects, invariantes, servicios y contratos.
+- Domain implementa reglas de negocio; Application orquesta los casos de uso.
+- Domain debe ser independiente de frameworks, proveedores y tecnologías.
+- Priorizar lenguaje ubicuo, cohesión, consistencia y simplicidad.
 
-- Estas reglas aplican a todo lo que se edite dentro de Domain.
-- Si una necesidad tecnica contradice estas reglas, la implementacion debe moverse a Infrastructure o Presentation.
+## 2. Dependencias arquitectónicas
 
-## Reglas obligatorias
+```text
+Presentation ─────► Application ─────► Domain
+                         ▲                ▲
+                         │                │
+Infrastructure ──────────┴────────────────┘
+```
 
-### Dependencias
+Las flechas representan dependencias de código, no llamadas de ejecución.
 
-- Domain no depende de ninguna capa del proyecto.
-- Domain debe permanecer libre de detalles de HTTP, storage, drivers, SDKs y proveedores cloud.
-- Domain no debe depender de LangGraph, LangChain, Bedrock, LiveKit, ASR, TTS ni APIs concretas de Help Desk.
-- Lectura y escritura deben separarse en contratos: Query para lectura y Command para cambios de estado.
+**Reglas obligatorias:**
+- Domain no puede depender de Application, Presentation ni Infrastructure.
+- Domain puede depender de sus propios componentes y bibliotecas estándar.
+- Prohibido depender de FastAPI, SQLAlchemy, LangGraph, LangChain, AWS SDK o proveedores.
+- Prohibido incorporar HTTP, SQL, drivers, secretos, endpoints o configuraciones de ambiente.
+- Las integraciones externas se abstraen mediante contratos y se implementan fuera de Domain.
 
-### Modelado de dominio
+## 3. Responsabilidades entre capas
 
-- Tipos, contratos y catalogos deben representar conceptos reales de negocio o capacidades core compartidas.
-- Debe priorizarse consistencia e invariantes del dominio.
-- Entidades y value objects deben validar su consistencia al crearse cuando exista regla de negocio.
-- Nombres en ingles siguiendo convencion Python del repo: clases PascalCase, funciones/metodos/variables snake_case, constantes UPPER_SNAKE_CASE.
-- Firmas de funciones/metodos en una sola linea, salvo limitacion tecnica inevitable.
+Esta tabla delimita las responsabilidades de Domain; no regula las demás capas.
 
-### Estructura
+| Carpeta | Responsabilidad |
+|---|---|
+| `domain/entities/` | Entidades con identidad, comportamiento e invariantes. |
+| `domain/valueobjects/` | Valores del negocio, preferentemente inmutables. |
+| `domain/services/` | Reglas de negocio que no corresponden naturalmente a una entidad. |
+| `domain/interfaces/` | Contratos necesarios directamente para ejecutar comportamientos del dominio. |
+| `application/ports/` | Contratos para obtener datos o utilizar servicios externos en casos de uso. |
+| `application/Usecases/` | Orquesta operaciones, invoca al dominio y coordina resultados. |
 
-- Solo se permite mantener estas carpetas principales:
-- Catalogs
-- Containers
-- Entities
-- Interfaces
-- ValueObjects
-- Enums
-- Internals
+**Principio:** Application orquesta; Domain decide según reglas de negocio; Infrastructure integra.
 
-### Interfaces
+## 4. Estructura permitida
 
-- Interfaces deben describir capacidades de dominio, no tecnologia.
-- Los contratos usados por IA deben describir capacidades como recuperación autorizada, generación, ticketing o persistencia; no deben nombrarse por proveedor.
-- Metodos asincronos deben ser async def.
-- Si el contrato espera I/O, debe permitir cancelacion cooperativa de asyncio.
-- Retornos deben ser tipos de Domain o tipos simples de dominio.
+```text
+Domain/
+├── AGENTS.md
+├── Catalogs/
+├── Containers/
+├── Internals/
+├── Entities/
+├── Interfaces/
+├── Services/
+├── ValueObjects/
+└── Enums/
+```
 
-### Containers
+- `Catalogs/`: catálogos estables con significado de negocio.
+- `Containers/`: componentes core compartidos que realmente pertenezcan al dominio.
+- `Internals/`: algoritmos, validadores y auxiliares internos del dominio.
+- `Enums/`: estados y clasificaciones propios del negocio.
+- No crear carpetas principales adicionales sin aprobación del equipo.
+- Catalogs, Containers e Internals son convenciones del repositorio, no requisitos de DDD.
 
-- Containers debe contener logica core compartida sin proveedores concretos.
-- Componentes en memoria deben cuidar concurrencia, cancelacion y limites de memoria.
+## 5. Entities, ValueObjects y Services
 
-## Reglas permitidas
+**Entities:** representan conceptos con identidad y protegen sus invariantes.
 
-- Se permite DDD pragmatica enfocada en lenguaje ubicuo.
-- Se permite usar Optional solo cuando la ausencia del dato tenga significado de dominio.
-- Se permite ubicar entidades internas de observabilidad en Entities/Internals.
-- Se permite conservar sufijos heredados como _async cuando ya existan en contratos.
-- Se permite extraer factories/metodos de dominio para proteger invariantes.
+Ejemplo `Credit`:
+- El importe solicitado debe ser válido y mayor que cero.
+- Solo un crédito pendiente puede aprobarse.
+- Las transiciones de estado deben respetar las reglas del negocio.
 
-## Reglas prohibidas
+**ValueObjects:** representan valores sin identidad propia.
 
-### Dependencias y tecnologia
+Ejemplo `Money`: importe y moneda válidos; preferentemente inmutable.
 
-- Prohibido referenciar Application, BusinessApi, EventListener o cualquier Infrastructure.
-- Prohibido agregar controllers, modelos HTTP, DTOs de proveedor, drivers, queries SQL/Mongo o SDKs cloud.
-- Prohibido nombrar interfaces por tecnologia concreta (por ejemplo Mongo, Redis, SqlServer, Kafka, Sqs, HttpClient).
-- Prohibido crear interfaces como `IBedrockClient`, `ILangGraphCheckpoint`, `ILiveKitService` o `IHelpDeskApi` dentro de Domain.
+**Services:** implementan reglas que no pertenecen naturalmente a una entidad.
 
-### Estructura
+Ejemplo `CreditApprovalService`:
+- Evalúa puntuación crediticia y existencia de deudas vencidas.
+- Determina si el crédito cumple las condiciones de aprobación.
+- No consulta directamente bases de datos, consume APIs ni envía notificaciones.
 
-- Prohibido crear carpetas principales nuevas sin decision explicita del equipo.
-- Prohibido duplicar modelos externos dentro de Entities.
+## 6. Interfaces del dominio
 
-### Seguridad y configuracion
+- Definir únicamente contratos consumidos directamente por entidades o servicios de Domain.
+- Expresar capacidades del negocio, nunca tecnologías o proveedores.
+- Utilizar entidades, Value Objects o tipos simples con significado de dominio.
+- No duplicar contratos existentes en Application.
+- Separar Query (lectura) y Command (modificación) cuando corresponda.
+- Usar `async def` para operaciones asíncronas y respetar cancelación cooperativa.
 
-- Prohibido persistir secretos, connection strings o configuracion de ambiente en Domain.
+**Ejemplo: `ActiveCreditQuery`**
+- Regla: un cliente con crédito activo no puede obtener otro crédito.
+- `CreditEligibilityService` necesita comprobar si existen créditos activos.
+- Domain declara `ActiveCreditQuery`, sin conocer cómo se obtienen los datos.
+- Infrastructure puede implementar el contrato mediante una base de datos.
+- Si Application puede proporcionar previamente el dato, no es necesario crear la interfaz.
 
-## Criterios de aceptacion antes de finalizar
+**Diferencia:** `NotificationPort` pertenece a Application si solo se utiliza
+para coordinar una notificación después de aprobar el crédito.
 
-- El cambio pertenece realmente a Domain.
-- La direccion de dependencias permanece limpia.
-- No se introducen tecnologias/proveedores concretos.
-- Contratos nuevos estan separados en Query y Command cuando aplica.
-- Entidades y value objects representan dominio y preservan invariantes.
-- Containers no comprometen concurrencia, cancelacion ni memoria.
+## 7. Restricciones sobre inteligencia artificial
+
+- Domain puede modelar `Incident`, `RiskLevel` o `ExecutionAuthorization`.
+- Prohibido depender de Bedrock, OpenAI, LangGraph, LiveKit, ASR o TTS.
+- Prohibido incorporar clientes tecnológicos como `IBedrockClient` o `IOpenAIClient`.
+- No incorporar `LlmPort` o `KnowledgeRetrievalPort` si solo los usa Application.
+- Domain modela decisiones de negocio; no administra inferencias ni agentes.
+
+## 8. Convenciones y criterios de aceptación
+
+- Clases PascalCase; métodos y variables snake_case; constantes UPPER_SNAKE_CASE.
+- Firmas de métodos en una línea, salvo limitación técnica inevitable.
+- Usar Optional únicamente cuando la ausencia tenga significado de dominio.
+- Preservar invariantes al crear entidades y modificar sus estados.
+- Evitar lógica técnica, modelos externos duplicados y dependencias innecesarias.
+- Verificar que cada interfaz tenga un consumidor real dentro de Domain.
+- Verificar separación Query/Command, concurrencia y cancelación cuando aplique.
+- No introducir secretos, conexiones ni configuraciones de infraestructura.
+
+**Regla final:** si un componente coordina un caso de uso o conoce una tecnología
+externa, no pertenece a Domain. El dominio debe conservar sus reglas de negocio
+aunque cambien los frameworks, bases de datos o proveedores.

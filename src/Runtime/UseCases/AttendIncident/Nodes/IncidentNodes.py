@@ -1,14 +1,14 @@
 from typing import Any
 from Domain.Containers.DependencyInjection.CoreServices import CoreServices as Services
 from langgraph.types import interrupt
-from Domain.Entities.EvidenceEntity import EvidenceEntity
-from Domain.Entities.IncidentEntity import IncidentEntity
+from Domain.Entities.Deprecated.EvidenceEntity import EvidenceEntity
+from Domain.Entities.Deprecated.IncidentEntity import IncidentEntity
 from Domain.Interfaces.Commands.IIncidentReasoningCommand import IIncidentReasoningCommand
 from Domain.Interfaces.Commands.ITicketCommand import ITicketCommand
 from Domain.Interfaces.Queries.IEvidenceQuery import IEvidenceQuery
 from Domain.Interfaces.Queries.ITicketQuery import ITicketQuery
-from Domain.ValueObjects.IncidentId import IncidentId
-from Domain.ValueObjects.TenantId import TenantId
+from Domain.ValueObjects.IncidentIdValueObject import IncidentIdValueObject
+from Domain.ValueObjects.TenantIdValueObject import TenantIdValueObject
 from Runtime.UseCases.AttendIncident.Prompts.IncidentReasoningPrompts import IncidentReasoningPrompts
 from Runtime.UseCases.AttendIncident.States.IncidentState import IncidentState
 
@@ -24,6 +24,7 @@ from Runtime.UseCases.AttendIncident.States.IncidentState import IncidentState
 # *
 # **********************************************************************************************************
 
+
 class IncidentNodes:
     """Nodos de operación del workflow AttendIncident.
 
@@ -35,7 +36,7 @@ class IncidentNodes:
     Las acciones externas requieren confirmación real antes de exponerse como exitosas.
     """
 
-    def __init__(self, maximum_clarification_attempts:int = 2) -> None:
+    def __init__(self, maximum_clarification_attempts: int = 2) -> None:
         self.llm_command = Services.get_dependency(IIncidentReasoningCommand)
         self.evidence_query = Services.get_dependency(IEvidenceQuery)
         self.ticket_command = Services.get_dependency(ITicketCommand)
@@ -46,8 +47,8 @@ class IncidentNodes:
     def build_incident(self, state: IncidentState) -> IncidentEntity:
         user_context = state.get("user_context", {})
         return IncidentEntity(
-            id=IncidentId(state["turn_id"]),
-            tenant_id=TenantId(str(user_context["tenant_id"])),
+            id=IncidentIdValueObject(state["turn_id"]),
+            tenant_id=TenantIdValueObject(str(user_context["tenant_id"])),
             session_id=state["session_id"],
             conversation_id=state["conversation_id"],
             description=state["user_message"],
