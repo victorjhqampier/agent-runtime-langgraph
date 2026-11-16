@@ -1,1 +1,1 @@
-"""LLM provider implementations."""
+"""Extensible LangChain-native LLM provider implementations."""

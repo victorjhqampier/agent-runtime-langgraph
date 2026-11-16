@@ -1,17 +1,18 @@
 from Runtime.Adapters.ChatLlmReqAdapter import ChatLlmReqAdapter
 from Runtime.Ports.IChatLlmPort import IChatLlmPort
-from langchain.schema import AIMessage
+from langchain_core.messages import AIMessage
+from Infrastructure.Llms.Internals.ChatLlmModelCatalog import ChatLlmModelCatalog
+from Infrastructure.Llms.Internals.ChatLlmStrategyRegistry import ChatLlmStrategyRegistry
 
 
 class EntrypointChatLlm(IChatLlmPort):
-    """
-    Entrypoint LLM class for handling LLM interactions.
-    
-    Implementa la puerto de la capa de aplicacion
+    """Technical facade that resolves catalogued models to provider strategies."""
 
-    Aplica el patron de diseño strategy para elegir el proveedor de LLM adecuado según la configuración.
-    """
+    def __init__(self, models: ChatLlmModelCatalog, strategies: ChatLlmStrategyRegistry) -> None:
+        self._models = models
+        self._strategies = strategies
 
     async def invoke_async(self, session_id: str, model: str, request: ChatLlmReqAdapter) -> AIMessage:
-        # Implement the logic to invoke the appropriate LLM provider based on the strategy
-        raise NotImplementedError("EntrypointLlm.invoke_async is not implemented yet.")
+        definition = self._models.get(model)
+        strategy = self._strategies.get(definition.provider_key)
+        return await strategy.invoke_async(session_id, definition, request)

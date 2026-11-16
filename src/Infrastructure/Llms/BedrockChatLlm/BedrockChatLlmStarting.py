@@ -1,12 +1,10 @@
-import boto3
+from dataclasses import dataclass
 
-class BedrockChatLlmStarting():
-    def __init__(self, region_name: str) -> None:
-        self.__bedrock_runtime = boto3.client("bedrock-runtime", region_name=region_name)
-        self.__bedrock_agent_runtime = boto3.client("bedrock-agent-runtime", region_name=region_name)
-    
-    def get_runtime(self):
-        return self.__bedrock_runtime
-    
-    def get_agent_runtime(self):
-        return self.__bedrock_agent_runtime
+
+@dataclass(frozen=True, slots=True)
+class BedrockChatLlmStarting:
+    """Technical Bedrock configuration consumed by the LangChain strategy."""
+
+    region_name: str
+    timeout_seconds: int = 30
+    max_retries: int = 2
