@@ -1,6 +1,9 @@
 from abc import ABC, abstractmethod
+
+from Domain.Entities.RagEntity import RagEntity
 from Runtime.Adapters.RagReqAdapter import RagReqAdapter
 from Runtime.Adapters.RagRespAdapter import RagRespAdapter
+
 
 class IRagPort(ABC):
     """
@@ -13,12 +16,13 @@ class IRagPort(ABC):
     """
 
     @abstractmethod
-    async def retrieve_async(self, session_id: str, request: RagReqAdapter) -> RagRespAdapter:
+    async def retrieve_async(self, session_id: str, rag: RagEntity, request: RagReqAdapter) -> RagRespAdapter:
         """
         Recupera información relevante desde un motor RAG.
 
         Args:
             session_id: Identificador utilizado para correlacionar la consulta con la sesión del agente.
+            rag: Información del RAG a consultar.
             request: Consulta, cantidad máxima de resultados y filtros.
 
         Returns:

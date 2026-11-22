@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from Infrastructure.Llms.BedrockChatLlm.Collections.BedrockChatLlmModelCollection import BedrockChatLlmModelCollection
 from Infrastructure.Llms.BedrockChatLlm.BedrockChatLlmStarting import BedrockChatLlmStarting
@@ -34,40 +34,47 @@ class _TestStrategy(IChatLlmStrategy):
 
 
 class LlmInfrastructureTests(unittest.IsolatedAsyncioTestCase):
-    def test_bedrock_strategy_caches_models_by_effective_model_configuration(self) -> None:
+    async def test_bedrock_strategy_caches_models_by_effective_model_configuration(self) -> None:
         strategy = InvokeBedrockChatCommand(BedrockChatLlmStarting("us-east-1"))
         definition = ChatLlmModelDefinition("TEST", "BEDROCK", "provider-model")
         request = ChatLlmReqAdapter(temperature=0.0, max_tokens=100)
 
         with patch("Infrastructure.Llms.BedrockChatLlm.Commands.InvokeBedrockChatCommand.ChatBedrockConverse") as constructor:
-            constructor.side_effect = [MagicMock(), MagicMock()]
+            first_model = MagicMock()
+            first_model.ainvoke = AsyncMock(return_value=AIMessage(content="ok"))
+            second_model = MagicMock()
+            second_model.ainvoke = AsyncMock(return_value=AIMessage(content="ok"))
+            constructor.side_effect = [first_model, second_model]
 
-            self.assertIs(strategy.get_model(definition, request), strategy.get_model(definition, request))
-            self.assertIsNot(strategy.get_model(definition, request), strategy.get_model(definition, request.model_copy(update={"max_tokens": 200})))
+            await strategy.invoke_async("session", definition, request)
+            await strategy.invoke_async("session", definition, request)
+            await strategy.invoke_async("session", definition, request.model_copy(update={"max_tokens": 200}))
 
         self.assertEqual(constructor.call_count, 2)
 
-    def test_openai_strategy_caches_models_by_effective_model_configuration(self) -> None:
+    async def test_openai_strategy_caches_models_by_effective_model_configuration(self) -> None:
         strategy = InvokeOpenAiChatCommand(OpenAiChatLlmStarting("test-key", None, 30, 2))
         definition = ChatLlmModelDefinition("TEST", "OPENAI", "provider-model")
         request = ChatLlmReqAdapter(temperature=0.0, max_tokens=100)
 
         with patch("Infrastructure.Llms.OpenAiChatLlm.Commands.InvokeOpenAiChatCommand.ChatOpenAI") as constructor:
-            constructor.return_value = MagicMock()
+            constructor.return_value.ainvoke = AsyncMock(return_value=AIMessage(content="ok"))
 
-            self.assertIs(strategy.get_model(definition, request), strategy.get_model(definition, request))
+            await strategy.invoke_async("session", definition, request)
+            await strategy.invoke_async("session", definition, request)
 
         self.assertEqual(constructor.call_count, 1)
 
-    def test_local_strategy_caches_models_by_effective_model_configuration(self) -> None:
+    async def test_local_strategy_caches_models_by_effective_model_configuration(self) -> None:
         strategy = InvokeLocalChatCommand(LocalChatLlmStarting("http://localhost:11434", 30))
         definition = ChatLlmModelDefinition("TEST", "LOCAL", "provider-model")
         request = ChatLlmReqAdapter(temperature=0.0, max_tokens=100)
 
         with patch("Infrastructure.Llms.LocalChatLlm.Commands.InvokeLocalChatCommand.ChatOllama") as constructor:
-            constructor.return_value = MagicMock()
+            constructor.return_value.ainvoke = AsyncMock(return_value=AIMessage(content="ok"))
 
-            self.assertIs(strategy.get_model(definition, request), strategy.get_model(definition, request))
+            await strategy.invoke_async("session", definition, request)
+            await strategy.invoke_async("session", definition, request)
 
         self.assertEqual(constructor.call_count, 1)
 

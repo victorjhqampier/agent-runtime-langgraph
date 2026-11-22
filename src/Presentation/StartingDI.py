@@ -3,8 +3,7 @@ from Infrastructure.DynamoDbInfrastruture.DynamoDbSetting import DynamoDbSetting
 from Infrastructure.Http.FakeApiServiceDeskInfra.FakeApiServiceDeskSetting import FakeApiServiceDeskSetting
 from Infrastructure.Http.HttpClientHelper.HttpClientSetting import HttpClientSetting
 from Infrastructure.Llms.EntrypointChatLlmSetting import EntrypointChatLlmSetting
-from Infrastructure.Rags.EntrypointRags import EntrypointRags
-from Runtime.Ports.IRagPort import IRagPort
+from Infrastructure.Rags.EntrypointRagsSetting import EntrypointRagsSetting
 
 # ********************************************************************************************************
 # * Copyright © 2026 Arify Labs - All rights reserved.
@@ -26,7 +25,7 @@ class StartingDI:
         EntrypointChatLlmSetting.add_services()
 
         # ------ This Use Entrypoint Implementations for Ports
-        Services.add_singleton_factory(IRagPort, EntrypointRags)
+        EntrypointRagsSetting.add_services()
         HttpClientSetting.add_services()
         FakeApiServiceDeskSetting.add_services()
         DynamoDbSetting.add_services()
