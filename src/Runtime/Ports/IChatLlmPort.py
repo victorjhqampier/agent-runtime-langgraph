@@ -1,17 +1,18 @@
 from abc import ABC, abstractmethod
 from Runtime.Adapters.ChatLlmReqAdapter import ChatLlmReqAdapter
+from Domain.Entities.LlmEntity import LlmEntity
 from langchain_core.messages import AIMessage
 
-class IChatLlmPort(ABC):
 
+class IChatLlmPort(ABC):
     @abstractmethod
-    async def invoke_async(self, session_id: str, model: str, request: ChatLlmReqAdapter) -> AIMessage:
+    async def invoke_async(self, thread_id: str, llm: LlmEntity, request: ChatLlmReqAdapter) -> AIMessage:
         """
         Ejecuta una inferencia conversacional.
 
         Args:
-            session_id: Identificador de la sesión o identificador del usuario, dejar traza en logs.
-            model: Modelo que debe utilizarse.
+            thread_id: Identificador estable del hilo LangGraph y del checkpoint.
+            llm: Modelo que debe utilizarse.
             request: Mensajes, parámetros de generación, herramientas y configuración de ejecución.
 
         Returns:

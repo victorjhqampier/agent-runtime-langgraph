@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from Infrastructure.Llms.Internals.ChatLlmModelDefinition import ChatLlmModelDefinition
+from Domain.Entities.LlmEntity import LlmEntity
 from Runtime.Adapters.ChatLlmReqAdapter import ChatLlmReqAdapter
 from langchain_core.messages import AIMessage
 
@@ -13,4 +13,4 @@ class IChatLlmStrategy(ABC):
     def provider_key(self) -> str: ...
 
     @abstractmethod
-    async def invoke_async(self, session_id: str, definition: ChatLlmModelDefinition, request: ChatLlmReqAdapter) -> AIMessage: ...
+    async def invoke_async(self, thread_id: str, llm: LlmEntity, request: ChatLlmReqAdapter) -> AIMessage: ...
